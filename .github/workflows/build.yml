@@ -16,14 +16,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Add sdkmanager to PATH
+      - name: Locate sdkmanager
         run: |
-          SDKMGR_DIR=$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 2 -name sdkmanager | head -n1)")
-          echo "Found sdkmanager at: $SDKMGR_DIR"
-          echo "$SDKMGR_DIR" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          echo "--- searching ---"
+          FOUND=$(find /usr/local/lib/android /opt/android* "$ANDROID_HOME" "$ANDROID_SDK_ROOT" -type f -name sdkmanager 2>/dev/null | head -n1)
+          echo "found: $FOUND"
+          if [ -z "$FOUND" ]; then
+            echo "sdkmanager not found, dumping sdk tree:"
+            find /usr/local/lib/android -maxdepth 4 2>/dev/null
+            exit 1
+          fi
+          DIR=$(dirname "$FOUND")
+          echo "$DIR" >> "$GITHUB_PATH"
 
       - name: Install SDK components
         run: |
+          which sdkmanager
           yes | sdkmanager --licenses || true
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
 
