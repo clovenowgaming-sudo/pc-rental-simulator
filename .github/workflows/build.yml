@@ -16,6 +16,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Add sdkmanager to PATH
+        run: |
+          SDKMGR_DIR=$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 2 -name sdkmanager | head -n1)")
+          echo "Found sdkmanager at: $SDKMGR_DIR"
+          echo "$SDKMGR_DIR" >> "$GITHUB_PATH"
+
       - name: Install SDK components
         run: |
           yes | sdkmanager --licenses || true
